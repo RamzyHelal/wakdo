@@ -1,0 +1,56 @@
+# stack docker wakdo combos
+# - nginx  : reverse proxy + sert la borne en statique
+# - combos : back-office PHP (Apache + mod_php)
+# - bdd    : MySQL 8
+
+services:
+
+  nginx:
+    build:
+      context: ..
+      dockerfile: bloc5-devops/docker/Dockerfile.proxy
+    ports:
+      - "80:80"
+    depends_on:
+      - combos
+    networks: [combos_net]
+    restart: unless-stopped
+
+  combos:
+    build:
+      context: ..
+      dockerfile: bloc5-devops/docker/Dockerfile.combos
+    environment:
+      DB_HOST: bdd
+      DB_NAME: wakdo_combos
+      DB_USER: wakdo
+      DB_PASS: ${DB_PASS:-wakdo_dev}
+    depends_on:
+      bdd:
+        condition: service_healthy
+    networks: [combos_net]
+    restart: unless-stopped
+
+  bdd:
+    image: mysql:8.0
+    environment:
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASS:-root_dev}
+      MYSQL_DATABASE: wakdo_combos
+      MYSQL_USER: wakdo
+      MYSQL_PASSWORD: ${DB_PASS:-wakdo_dev}
+    volumes:
+      - bdd_combos:/var/lib/mysql
+      - ../bloc2-backend/schema.sql:/docker-entrypoint-initdb.d/01-combos.sql:ro
+    networks: [combos_net]
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "--silent"]
+      interval: 5s
+      retries: 12
+    restart: unless-stopped
+
+networks:
+  combos_net:
+    driver: bridge
+
+volumes:
+  bdd_combos:

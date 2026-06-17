@@ -1,0 +1,11 @@
+FROM nginx:1.27-alpine
+COPY bloc5-devops/docker/nginx.conf /etc/nginx/conf.d/default.conf
+COPY bloc1-frontend /usr/share/nginx/html/borne
+# assets du back-office (CSS, JS partages)
+COPY bloc2-backend/assets /usr/share/nginx/html/assets
+
+# nginx Alpine tourne en root par defaut pour creer /var/cache/nginx,
+# on laisse tomber le USER nginx pour eviter les soucis de droits
+EXPOSE 80
+HEALTHCHECK --interval=20s --timeout=3s --retries=3 \
+    CMD wget -qO- http://localhost/ >/dev/null || exit 1

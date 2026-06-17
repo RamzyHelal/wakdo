@@ -1,0 +1,13 @@
+# back-office Wakdo Combos : PHP-FPM (le proxy nginx fait le fastcgi_pass)
+FROM php:8.2-fpm-alpine
+
+RUN docker-php-ext-install pdo_mysql opcache
+RUN addgroup -g 1400 wakdo && adduser -D -H -u 1400 -G wakdo wakdo
+
+WORKDIR /var/www/html
+# le build context est la racine du repo (cf docker-compose.yml)
+COPY --chown=wakdo:wakdo bloc2-backend/ ./
+
+USER wakdo
+EXPOSE 9000
+CMD ["php-fpm"]

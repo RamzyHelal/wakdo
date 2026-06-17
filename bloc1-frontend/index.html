@@ -1,0 +1,153 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Borne de commande Wakdo - composez votre menu, votre combo et passez commande sans attendre au comptoir.">
+    <title>Wakdo - borne de commande</title>
+    <link rel="icon" href="data/images/favicon.png" type="image/png">
+    <link rel="stylesheet" href="css/style.css">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Toastify pour les notifs d'ajout (lib externe via CDN) -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/toastify-js/src/toastify.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/toastify-js"></script>
+</head>
+<body>
+
+<header class="ban">
+    <div class="ban-logo">
+        <img src="data/images/logo-wakdo.png" alt="" class="ban-logo-img" onerror="this.style.display='none'">
+        <strong>Wakdo</strong>
+    </div>
+    <nav class="ban-nav" id="banNav">
+        <!-- categories injectees par js -->
+    </nav>
+</header>
+
+<!-- ecran d'accueil -->
+<section class="accueil" id="accueil">
+    <div class="accueil-boite">
+        <p class="accueil-mini">Wakdo - votre commande</p>
+        <h1>Comment voulez-vous votre commande ?</h1>
+        <div class="accueil-grille">
+            <button class="accueil-bouton" onclick="lancer('sur_place')" aria-label="Commander sur place">
+                <span class="accueil-emoji" aria-hidden="true">🍽️</span>
+                <span class="accueil-libelle">Sur place</span>
+            </button>
+            <button class="accueil-bouton" onclick="lancer('emporter')" aria-label="Commander à emporter">
+                <span class="accueil-emoji" aria-hidden="true">🥡</span>
+                <span class="accueil-libelle">À emporter</span>
+            </button>
+        </div>
+    </div>
+</section>
+
+<!-- vue principale -->
+<main class="vue-carte" id="vueCarte" style="display:none;">
+
+    <div class="vue-tete">
+        <h2 id="vueTitre">Menus</h2>
+        <p class="vue-mini" id="vueCompteur">0 produit</p>
+    </div>
+
+    <div class="produits" id="produits">
+        <!-- via JS -->
+    </div>
+
+</main>
+
+<!-- footer sticky qui sert de panier -->
+<footer class="pied-panier" id="piedPanier" style="display:none;">
+    <button class="pied-action" onclick="ouvrirRecap()" aria-label="Ouvrir le récapitulatif du panier">
+        <span class="pied-action-num" id="piedNum" aria-live="polite">0</span>
+        <span class="pied-action-label">Voir mon panier</span>
+        <span class="pied-action-total" id="piedTotal">0,00 €</span>
+    </button>
+</footer>
+
+<!-- panneau recap panier -->
+<div class="recap-fond" id="recapFond" style="display:none;">
+    <div class="recap-panneau">
+        <header class="recap-tete">
+            <h3>Mon récap</h3>
+            <button class="recap-x" onclick="fermerRecap()" aria-label="Fermer le récapitulatif">×</button>
+        </header>
+        <div class="recap-corps" id="recapCorps">
+            <p class="recap-vide">Votre panier est encore vide.</p>
+        </div>
+        <div class="recap-pied" id="recapPied" style="display:none;">
+            <div class="recap-ligne-total">
+                <span>Récapitulatif</span>
+                <span id="recapTotalAff">0,00 €</span>
+            </div>
+            <button class="recap-bouton-valider" onclick="passerValidation()">
+                Passer commande
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- modal composer menu -->
+<div class="comp-fond" id="compFond" style="display:none;">
+    <div class="comp-panneau">
+        <button class="comp-x" onclick="fermerComp()">×</button>
+        <h3 id="compTitre">Composer mon menu</h3>
+
+        <div class="comp-etape">
+            <h4>1. Accompagnement <em>(petite ou grande taille)</em></h4>
+            <div class="comp-liste" id="compAccomp"></div>
+        </div>
+
+        <div class="comp-etape">
+            <h4>2. Boisson <em>(petite ou grande taille)</em></h4>
+            <div class="comp-liste" id="compBoisson"></div>
+        </div>
+
+        <div class="comp-etape">
+            <h4>3. Sauce</h4>
+            <div class="comp-liste" id="compSauce"></div>
+        </div>
+
+        <button class="comp-finir" onclick="finirComp()">Mettre dans le panier</button>
+    </div>
+</div>
+
+<!-- ecran saisie numero -->
+<div class="num-fond" id="numFond" style="display:none;">
+    <div class="num-panneau">
+        <h2>Votre numéro de commande</h2>
+        <p>Renseignez le numéro qui permettra de récupérer votre commande au comptoir.</p>
+        <label for="numChamp" class="sr-only">Numéro de retrait</label>
+        <input type="number" id="numChamp" class="num-champ" placeholder="42" min="1" max="999" aria-describedby="numErr">
+        <p class="num-err" id="numErr" role="alert" style="display:none;">Numéro invalide (entre 1 et 999).</p>
+        <div class="num-recap" id="numRecap"></div>
+        <div class="num-boutons">
+            <button class="num-retour" onclick="retourPanier()">Modifier le panier</button>
+            <button class="num-go" onclick="envoyer()">Valider →</button>
+        </div>
+    </div>
+</div>
+
+<!-- ticket final -->
+<div class="tic-fond" id="ticFond" style="display:none;">
+    <div class="tic-panneau">
+        <header class="tic-tete">
+            <p class="tic-bandeau">Wakdo</p>
+            <h2>C'est noté !</h2>
+        </header>
+        <div class="tic-numero">
+            <p class="tic-lib">Votre numéro</p>
+            <p class="tic-grand" id="ticNum"></p>
+        </div>
+        <p class="tic-mode" id="ticMode"></p>
+        <ul class="tic-lignes" id="ticLignes"></ul>
+        <p class="tic-tot" id="ticTot"></p>
+        <p class="tic-attente">Temps de préparation : <strong id="ticAttente"></strong> minutes</p>
+        <button class="tic-relancer" onclick="recommencer()">Recommencer</button>
+    </div>
+</div>
+
+<script src="js/app.js"></script>
+</body>
+</html>
